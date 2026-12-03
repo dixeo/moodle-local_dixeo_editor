@@ -60,6 +60,7 @@ final class consent_gate_test extends \advanced_testcase {
         $this->resetAfterTest();
         service_factory::reset();
         $generator = $this->getDataGenerator();
+        $generator->get_plugin_generator('local_dixeo')->set_consent_enabled(true);
         $this->course = $generator->create_course();
         $this->teacher = $generator->create_and_enrol($this->course, 'editingteacher');
         $page = $generator->create_module('page', ['course' => $this->course->id, 'content' => '<p>Original</p>']);
@@ -114,6 +115,35 @@ final class consent_gate_test extends \advanced_testcase {
      */
     public function test_regenerate_passes_the_gate_after_acceptance(): void {
         $this->accept_terms();
+
+        try {
+            regenerate_module_content::execute((int) $this->cm->id, 'Make it clearer', 0);
+            $this->fail('A missing editor session must be refused.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('nopermissions', $e->errorcode);
+        }
+    }
+
+    /**
+     * With the consent switch off, a teacher who never accepted the terms reaches the steps after the gate.
+     */
+    public function test_regenerate_is_not_refused_for_consent_when_the_switch_is_off(): void {
+        global $DB;
+
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->set_consent_enabled(false);
+        $this->assertFalse($DB->record_exists('local_dixeo_consent', ['userid' => $this->teacher->id]));
+        $modgenservice = $this->getMockBuilder(module_generation_service::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['submit_edit_job'])
+            ->getMock();
+        $modgenservice->expects($this->once())
+            ->method('submit_edit_job')
+            ->willReturn(operation_result::pending('job-without-terms', 'pending', 0));
+        service_factory::set_test_module_generation_service($modgenservice);
+
+        $result = start_regenerate_module_content::execute((int) $this->cm->id, 'Make it clearer', $this->create_editor_session());
+        $this->assertTrue($result['success']);
+        $this->assertSame('job-without-terms', $result['data']['jobid']);
 
         try {
             regenerate_module_content::execute((int) $this->cm->id, 'Make it clearer', 0);
