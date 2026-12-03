@@ -107,13 +107,6 @@ if ($mform->is_cancelled()) {
     $format  = $data->{$fieldname}['format'];
     $itemid  = $data->{$fieldname}['itemid'];
     $sessionid = isset($data->editorsessionid) ? (int) $data->editorsessionid : 0;
-    if ($sessionid > 0) {
-        \local_dixeo_editor\local\editor_session_repository::require_owned(
-            $sessionid,
-            (int) $USER->id,
-            (int) $cmid
-        );
-    }
 
     // Save using the adapter.
     $activityadapter->save_content($content, $format, $itemid, $editoroptions, $sessionid > 0 ? $sessionid : null);

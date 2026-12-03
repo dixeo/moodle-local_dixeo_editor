@@ -69,11 +69,15 @@ interface activity_adapter_interface {
     /**
      * Save the edited content.
      *
+     * The method checks session ownership itself: a session id must belong to the current user
+     * and to this course module, and is refused before anything is written.
+     *
      * @param string $content Content text.
      * @param int $format Content format.
      * @param int $itemid Draft item id.
      * @param array $editoroptions Editor options.
      * @param int|null $sessionid Editor session id for draft image promotion.
+     * @throws \moodle_exception nopermissions when $sessionid is not the current user's editor session for this course module.
      */
     public function save_content(string $content, int $format, int $itemid, array $editoroptions, ?int $sessionid = null): void;
 

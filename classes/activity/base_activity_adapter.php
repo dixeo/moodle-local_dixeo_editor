@@ -253,14 +253,22 @@ abstract class base_activity_adapter implements activity_adapter_interface {
     /**
      * Save the edited content.
      *
+     * A session id must belong to the current user and to this course module; it is checked before anything is written.
+     *
      * @param string $content Content text.
      * @param int $format Content format.
      * @param int $itemid Draft item id.
      * @param array $editoroptions Editor options.
      * @param int|null $sessionid Editor session id for draft image promotion.
+     * @throws \moodle_exception nopermissions when $sessionid is not the current user's editor session for this course module.
      */
     public function save_content(string $content, int $format, int $itemid, array $editoroptions, ?int $sessionid = null): void {
         global $USER;
+
+        if ($sessionid !== null && $sessionid > 0) {
+            // The session must be the current user's, for this course module, before anything is written.
+            editor_session_repository::require_owned($sessionid, (int) $USER->id, (int) $this->context->instanceid);
+        }
 
         $contentfield = $this->get_content_field();
         $formatfield = $this->get_format_field();
