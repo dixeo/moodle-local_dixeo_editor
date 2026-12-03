@@ -52,6 +52,15 @@ class slideshow_slide_activity_adapter extends base_activity_adapter {
     }
 
     /**
+     * Slide content is written only by users who may manage the slideshow's slides.
+     *
+     * @return string|null Capability name.
+     */
+    public static function get_edit_capability(): ?string {
+        return 'mod/slideshow:manageslides';
+    }
+
+    /**
      * Ensure the slide row belongs to the authorized slideshow module instance.
      *
      * @param stdClass $cm Course module record.

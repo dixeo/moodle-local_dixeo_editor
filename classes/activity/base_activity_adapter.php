@@ -85,6 +85,15 @@ abstract class base_activity_adapter implements activity_adapter_interface {
     abstract public static function resolve_record_id(stdClass $cm, ?int $subid): int;
 
     /**
+     * Extra capability the owning module requires to edit this content, checked after the editor's own.
+     *
+     * @return string|null Capability name, or null when the module defines none.
+     */
+    public static function get_edit_capability(): ?string {
+        return null;
+    }
+
+    /**
      * Return the module name (e.g., 'page', 'label', 'slideshow').
      *
      * @return string

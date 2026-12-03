@@ -39,6 +39,8 @@ require_once($CFG->dirroot . '/course/modlib.php');
  *
  * @covers \local_dixeo_editor\activity\activity_adapter_factory
  * @covers \local_dixeo_editor\activity\slideshow_slide_activity_adapter::assert_belongs_to_cm
+ * @covers \local_dixeo_editor\activity\slideshow_slide_activity_adapter::get_edit_capability
+ * @covers \local_dixeo_editor\activity\base_activity_adapter::get_edit_capability
  */
 final class activity_adapter_factory_test extends \advanced_testcase {
     /**
@@ -102,5 +104,12 @@ final class activity_adapter_factory_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('error:slidenotinslideshow', 'local_dixeo'));
         $factory->create((int) $firstcm->id, $foreignslideid);
+    }
+
+    public function test_edit_capability_for_modname(): void {
+        $this->assertSame('mod/slideshow:manageslides', activity_adapter_factory::edit_capability_for_modname('slideshow'));
+        $this->assertNull(activity_adapter_factory::edit_capability_for_modname('page'));
+        $this->assertNull(activity_adapter_factory::edit_capability_for_modname('label'));
+        $this->assertNull(activity_adapter_factory::edit_capability_for_modname('forum'));
     }
 }

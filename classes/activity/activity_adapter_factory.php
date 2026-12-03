@@ -71,6 +71,20 @@ class activity_adapter_factory {
     }
 
     /**
+     * Extra edit capability declared by the adapter registered for a module type.
+     *
+     * @param string $modname Module name.
+     * @return string|null Capability name, or null for module types without an adapter or without an extra capability.
+     */
+    public static function edit_capability_for_modname(string $modname): ?string {
+        $classname = self::$adapters[$modname] ?? null;
+        if ($classname === null) {
+            return null;
+        }
+        return $classname::get_edit_capability();
+    }
+
+    /**
      * Create the appropriate adapter based on cmid.
      *
      * For composite modules that target a sub-record (slideshow slide, future
