@@ -20,7 +20,8 @@ use local_dixeo\repository\image\job_repository;
 use local_dixeo_editor\local\editor_session_repository;
 
 /**
- * Discards stale editor sessions (abandoned tabs) and purges old session rows.
+ * Deletes sessions of deleted course modules, discards stale editor sessions (abandoned tabs)
+ * and purges old session rows.
  *
  * @package    local_dixeo_editor
  * @copyright  2026 Edunao SAS
@@ -43,10 +44,16 @@ class cleanup_editor_sessions extends \core\task\scheduled_task {
     }
 
     /**
-     * Discard stale active sessions and purge old terminal rows.
+     * Delete orphaned sessions, discard stale active sessions and purge old terminal rows.
+     *
+     * Sessions whose course module no longer exists are deleted in every status, and their
+     * pending jobs are failed and cancelled at Dixeo. Course deletion does not run the module
+     * delete callback, so its sessions are removed here.
      */
     public function execute(): void {
         global $DB;
+
+        editor_session_repository::delete_sessions(editor_session_repository::get_orphaned_ids(), true);
 
         $this->discard_stale_active_sessions();
 
@@ -62,6 +69,8 @@ class cleanup_editor_sessions extends \core\task\scheduled_task {
 
     /**
      * Mark abandoned active sessions as discarded and cancel their jobs.
+     *
+     * A session whose course module has gone meanwhile is deleted instead.
      */
     private function discard_stale_active_sessions(): void {
         global $DB;
@@ -78,19 +87,20 @@ class cleanup_editor_sessions extends \core\task\scheduled_task {
         foreach ($stale as $session) {
             try {
                 $cm = get_coursemodule_from_id('', (int) $session->cmid, 0, false, IGNORE_MISSING);
-                if ($cm) {
-                    $context = \context_module::instance($cm->id);
-                    editor_session_repository::discard((int) $session->id, (string) $cm->modname, $context);
+                if (!$cm) {
+                    // The module was deleted after the orphan sweep: delete the session like the sweep does.
+                    editor_session_repository::delete_sessions([(int) $session->id], true);
                     continue;
                 }
+                $context = \context_module::instance($cm->id);
+                editor_session_repository::discard((int) $session->id, (string) $cm->modname, $context);
+                continue;
             } catch (\Throwable $e) {
                 debugging('Editor session cleanup failed for session ' . $session->id . ': ' .
                     $e->getMessage(), DEBUG_DEVELOPER);
             }
 
-            // Module gone (or discard failed): still stop the jobs and close the
-            // session. Draft files are removed with the module context when the
-            // module is deleted.
+            // Discard failed for an existing module: still stop the jobs and close the session.
             $failed = job_repository::fail_session_jobs(
                 (int) $session->id,
                 get_string('editorsessionexpired', 'local_dixeo_editor')

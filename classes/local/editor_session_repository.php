@@ -222,4 +222,61 @@ final class editor_session_repository {
         $fs = get_file_storage();
         $fs->delete_area_files($context->id, editor_draft_fileareas::COMPONENT, $filearea, $sessionid);
     }
+
+    /**
+     * Fail the pending image jobs of the given sessions and delete the session rows.
+     *
+     * Draft files are not touched: they belong to the module context, which core cleans when it is deleted.
+     *
+     * @param int[] $sessionids Editor session ids.
+     * @param bool $cancelremote Also cancel the failed jobs at Dixeo (HTTP); pass false on request paths.
+     */
+    public static function delete_sessions(array $sessionids, bool $cancelremote): void {
+        global $DB;
+
+        $sessionids = array_values(array_unique(array_map('intval', $sessionids)));
+        if (!$sessionids) {
+            return;
+        }
+
+        $message = get_string('editorsessiondiscarded', 'local_dixeo_editor');
+        foreach ($sessionids as $sessionid) {
+            $failed = job_repository::fail_session_jobs($sessionid, $message);
+            if (!$cancelremote) {
+                continue;
+            }
+            foreach ($failed as $job) {
+                job_orchestrator::cancel_remote((string) ($job->jobid ?? ''));
+            }
+        }
+
+        $DB->delete_records_list(self::TABLE, 'id', $sessionids);
+    }
+
+    /**
+     * Delete every editor session of a course module (local work only, no remote call).
+     *
+     * @param int $cmid Course module id.
+     */
+    public static function delete_for_cm(int $cmid): void {
+        global $DB;
+
+        $ids = $DB->get_fieldset_select(self::TABLE, 'id', 'cmid = :cmid', ['cmid' => $cmid]);
+        self::delete_sessions($ids, false);
+    }
+
+    /**
+     * Ids of sessions whose course module no longer exists.
+     *
+     * @return int[]
+     */
+    public static function get_orphaned_ids(): array {
+        global $DB;
+
+        $sql = 'SELECT s.id
+                  FROM {' . self::TABLE . '} s
+             LEFT JOIN {course_modules} cm ON cm.id = s.cmid
+                 WHERE cm.id IS NULL';
+        return array_map('intval', $DB->get_fieldset_sql($sql));
+    }
 }

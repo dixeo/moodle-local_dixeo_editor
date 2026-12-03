@@ -254,3 +254,12 @@ function local_dixeo_editor_user_preferences(): array {
         ],
     ];
 }
+
+/**
+ * Delete the editor sessions of a course module before core removes it.
+ *
+ * @param stdClass $cm Course module record being deleted.
+ */
+function local_dixeo_editor_pre_course_module_delete($cm): void {
+    \local_dixeo_editor\local\editor_session_repository::delete_for_cm((int) ($cm->id ?? 0));
+}
