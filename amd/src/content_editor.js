@@ -106,7 +106,7 @@ define([
                 Editor.injectThemeStylesIntoEditor();
                 return undefined;
             }).catch(function(error) {
-                Notification.exception(error);
+                Connection.exception(error);
             });
         },
 
@@ -569,7 +569,7 @@ define([
                     if (response.error && response.error.message) {
                         startError = response.error.message;
                     }
-                    throw new Error(startError);
+                    throw Network.userError(startError);
                 }
                 self.activeJobId = response.data.jobid;
                 self.pollRetryWindow = Network.createRetryWindow();
@@ -613,7 +613,7 @@ define([
                     if (response.error && response.error.message) {
                         statusError = response.error.message;
                     }
-                    throw new Error(statusError);
+                    throw Network.userError(statusError);
                 }
 
                 var status = response.data.status;
@@ -639,7 +639,7 @@ define([
                     if (!failedError) {
                         failedError = self.strings.unexpectedError;
                     }
-                    throw new Error(failedError);
+                    throw Network.userError(failedError);
                 }
 
                 self.pollingTimer = window.setTimeout(function() {
@@ -803,7 +803,7 @@ define([
                 }, 5000);
                 return undefined;
             }).catch(function(error) {
-                Notification.exception(error);
+                Connection.exception(error);
             });
         }
     };

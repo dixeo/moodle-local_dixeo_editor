@@ -23,5 +23,5 @@
  */
 
 define(['local_dixeo/network'], function(Network) {
-    return Network.forComponent({component: 'local_dixeo_editor'});
+    return Network.forComponent({component: 'local_dixeo_editor', unexpectedKey: 'unexpectederror'});
 });

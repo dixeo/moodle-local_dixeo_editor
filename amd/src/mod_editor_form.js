@@ -141,7 +141,7 @@ define([
                     this.setupEventListeners(cmid, slideid);
                     return undefined;
                 })
-                .catch(Notification.exception);
+                .catch(Connection.exception);
         },
 
         /**
@@ -166,7 +166,7 @@ define([
                     this.setupEventListeners(cmid, slideid);
                     return undefined;
                 })
-                .catch(Notification.exception);
+                .catch(Connection.exception);
         },
 
         /**
@@ -186,11 +186,11 @@ define([
             const successContainer = document.getElementById('success_message_container');
 
             if (!generateButton || !loader || !instructionsArea || !successContainer) {
-                Notification.exception(new Error('Editor UI initialisation failed: missing DOM elements.'));
+                Connection.exception(new Error('Editor UI initialisation failed: missing DOM elements.'));
                 return;
             }
             if (!this.embedded && (!applyButton || !cancelButton)) {
-                Notification.exception(new Error('Editor UI initialisation failed: missing DOM elements.'));
+                Connection.exception(new Error('Editor UI initialisation failed: missing DOM elements.'));
                 return;
             }
 
@@ -226,7 +226,7 @@ define([
                         () => undefined
                     );
                     return undefined;
-                }).catch(Notification.exception);
+                }).catch(Connection.exception);
                 });
             }
 
@@ -297,8 +297,8 @@ define([
                 }, {timeout: Network.TIMEOUT_NONE})
                 .then((response) => {
                     if (!response.success) {
-                        const errorMsg = response.error?.message || 'An unexpected error occurred. Please try again.';
-                        throw new Error(errorMsg);
+                        const message = response.error ? response.error.message : '';
+                        throw Network.userError(message);
                     }
                     return response;
                 })
