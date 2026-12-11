@@ -67,6 +67,7 @@ final class enabled_gate_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo((int) $course->id);
         $context = \context_course::instance($course->id);
         $page = $this->course_page($course);
         $PAGE = $page;
@@ -105,6 +106,7 @@ final class enabled_gate_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo((int) $course->id);
         $pagemod = $this->getDataGenerator()->create_module('page', ['course' => $course->id]);
         $cm = get_coursemodule_from_id('page', $pagemod->cmid, 0, false, MUST_EXIST);
         $page = $this->course_page($course);
@@ -192,7 +194,6 @@ final class enabled_gate_test extends \advanced_testcase {
         global $DB;
 
         [$cm, $teacher] = $this->editing_setup(true);
-        set_config('image_generation_enabled', 1, 'local_dixeo');
         set_config('image_generation_content_mode', 'generate', 'local_dixeo');
         $repo = new job_repository();
         $repo->register(

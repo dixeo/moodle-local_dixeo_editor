@@ -49,6 +49,7 @@ final class content_size_limit_test extends \advanced_testcase {
         service_factory::reset();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
+        $generator->get_plugin_generator('local_dixeo')->enable_dixeo((int) $course->id);
         $this->teacher = $generator->create_and_enrol($course, 'editingteacher');
         $page = $generator->create_module('page', ['course' => $course->id]);
         $this->cm = get_coursemodule_from_id('page', $page->cmid, 0, false, MUST_EXIST);

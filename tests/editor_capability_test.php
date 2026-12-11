@@ -52,6 +52,7 @@ final class editor_capability_test extends \advanced_testcase {
         service_factory::reset();
         $generator = $this->getDataGenerator();
         $this->course = $generator->create_course();
+        $generator->get_plugin_generator('local_dixeo')->enable_dixeo((int) $this->course->id);
         $this->teacher = $generator->create_and_enrol($this->course, 'editingteacher');
         // Accepted terms let the start service through whether the consent switch is on or off.
         $generator->get_plugin_generator('local_dixeo')->create_terms_acceptance(['userid' => $this->teacher->id]);

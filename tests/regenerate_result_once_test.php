@@ -44,6 +44,8 @@ final class regenerate_result_once_test extends \advanced_testcase {
         parent::setUp();
         $this->resetAfterTest();
         service_factory::reset();
+        // Courses created by the tests start with Dixeo on.
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
     }
 
     protected function tearDown(): void {
@@ -57,7 +59,6 @@ final class regenerate_result_once_test extends \advanced_testcase {
     public function test_second_completed_poll_repeats_no_side_effect(): void {
         global $DB;
 
-        set_config('image_generation_enabled', 1, 'local_dixeo');
         set_config('image_generation_content_mode', 'generate', 'local_dixeo');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();

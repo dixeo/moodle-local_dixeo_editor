@@ -58,6 +58,8 @@ final class regenerate_events_test extends \advanced_testcase {
             $this->markTestSkipped('local_dixeo hub is required');
         }
         service_factory::reset();
+        // Courses created by the tests start with Dixeo on.
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
     }
 
     protected function tearDown(): void {

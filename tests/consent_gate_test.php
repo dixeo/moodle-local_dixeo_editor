@@ -62,6 +62,7 @@ final class consent_gate_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $generator->get_plugin_generator('local_dixeo')->set_consent_enabled(true);
         $this->course = $generator->create_course();
+        $generator->get_plugin_generator('local_dixeo')->enable_dixeo((int) $this->course->id);
         $this->teacher = $generator->create_and_enrol($this->course, 'editingteacher');
         $page = $generator->create_module('page', ['course' => $this->course->id, 'content' => '<p>Original</p>']);
         $this->cm = get_coursemodule_from_instance('page', $page->id, $this->course->id, false, MUST_EXIST);
@@ -203,7 +204,6 @@ final class consent_gate_test extends \advanced_testcase {
     public function test_save_queues_image_placeholders_only_with_accepted_terms(): void {
         global $DB;
 
-        set_config('image_generation_enabled', 1, 'local_dixeo');
         set_config('image_generation_content_mode', 'generate', 'local_dixeo');
         $html = '<p>Before</p>[img-gen prompt="x"]<p>After</p>';
 

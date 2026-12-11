@@ -55,6 +55,8 @@ final class regenerate_job_access_test extends \advanced_testcase {
         parent::setUp();
         $this->resetAfterTest();
         service_factory::reset();
+        // Courses created by the tests start with Dixeo on.
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
     }
 
     protected function tearDown(): void {
